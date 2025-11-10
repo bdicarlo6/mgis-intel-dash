@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Competitive Intelligence Dashboard for Technology Sector Stock Analysis">
+  <meta property="og:title" content="Competitive Intelligence Dashboard">
+  <meta property="og:description" content="Real-time stock performance tracking for major technology companies">
+  <meta property="og:type" content="website">
+  <title>Competitive Intelligence Dashboard</title>
+
+  <style>
+    /* CSS Variables for theming and consistency */
+    :root {
+      --primary-bg: #0a0e27;
+      --secondary-bg: #1a1f3a;
+      --accent-color: #3b82f6;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --border-color: #334155;
+      --success-color: #10b981;
+      --danger-color: #ef4444;
+      --warning-color: #f59e0b;
+      --table-hover: #252b4a;
+    }
+
+    /* Reset and base styles */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, var(--primary-bg) 0%, #0f1729 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 20px;
+      line-height: 1.6;
+    }
+
+    /* Container and layout */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      animation: fadeIn 0.6s ease-in;
+    }
+
+    /* Header styles */
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+      padding-bottom: 30px;
+      border-bottom: 2px solid var(--border-color);
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      font-size: 1.125rem;
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    /* Control panel */
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .timestamp {
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .timestamp::before {
+      content: '🕐';
+      font-size: 1rem;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    /* Button styles */
+    button {
+      background: var(--accent-color);
+      color: var(--text-primary);
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button:hover {
+      background: #2563eb;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button:disabled {
+      background: #475569;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .export-btn {
+      background: var(--success-color);
+    }
+
+    .export-btn:hover {
+      background: #059669;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+    }
+
+    /* Table container */
+    .table-container {
+      background: var(--secondary-bg);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+      animation: slideUp 0.6s ease-out;
+    }
+
+    /* Table styles */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    }
+
+    th {
+      padding: 18px 20px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      border-bottom: 2px solid var(--border-color);
+    }
+
+    th:last-child {
+      text-align: center;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border-color);
+      transition: background-color 0.2s ease;
+    }
+
+    tbody tr:hover {
+      background: var(--table-hover);
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    td {
+      padding: 20px;
+      font-size: 1rem;
+    }
+
+    .company-cell {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .ticker-cell {
+      font-family: 'Courier New', monospace;
+      color: var(--text-secondary);
+      font-size: 0.9375rem;
+    }
+
+    .price-cell {
+      font-size: 1.25rem;
+      font-weight: 700;
+      font-family: 'Courier New', monospace;
+    }
+
+    .indicator-cell {
+      text-align: center;
+    }
+
+    /* Price highlighting */
+    .highest-price {
+      color: var(--success-color);
+    }
+
+    .lowest-price {
+      color: var(--danger-color);
+    }
+
+    /* Indicators */
+    .indicator {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .indicator-high {
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--success-color);
+    }
+
+    .indicator-low {
+      background: rgba(239, 68, 68, 0.2);
+      color: var(--danger-color);
+    }
+
+    /* Loading state */
+    .loading {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-secondary);
+    }
+
+    .loading-spinner {
+      display: inline-block;
+      width: 50px;
+      height: 50px;
+      border: 4px solid var(--border-color);
+      border-top-color: var(--accent-color);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 20px;
+    }
+
+    .loading-text {
+      font-size: 1.125rem;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    /* Error state */
+    .error {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--danger-color);
+    }
+
+    .error-icon {
+      font-size: 3rem;
+      margin-bottom: 20px;
+    }
+
+    .error-text {
+      font-size: 1.125rem;
+      margin-bottom: 20px;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      margin-top: 50px;
+      padding-top: 30px;
+      border-top: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.5;
+      }
+    }
+
+    /* Responsive design */
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 1.875rem;
+      }
+
+      .subtitle {
+        font-size: 1rem;
+      }
+
+      .controls {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .button-group {
+        flex-direction: column;
+      }
+
+      button {
+        justify-content: center;
+      }
+
+      th, td {
+        padding: 12px 10px;
+        font-size: 0.875rem;
+      }
+
+      .price-cell {
+        font-size: 1.125rem;
+      }
+
+      /* Stack table on very small screens */
+      table {
+        font-size: 0.8125rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <h1>Competitive Intelligence Dashboard</h1>
+      <p class="subtitle">Technology Sector Stock Analysis</p>
+    </header>
+
+    <!-- Controls -->
+    <div class="controls">
+      <div class="timestamp" id="timestamp">
+        Last updated: Never
+      </div>
+      <div class="button-group">
+        <button id="refreshBtn" onclick="loadStockData()">
+          <span>🔄</span>
+          <span>Refresh Data</span>
+        </button>
+        <button class="export-btn" id="exportBtn" onclick="exportToCSV()">
+          <span>📊</span>
+          <span>Export to CSV</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Table Container -->
+    <div class="table-container">
+      <div id="tableContent">
+        <!-- Content will be loaded here -->
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      <p>Competitive Intelligence Dashboard &copy; 2025 | Data sourced from API Ninjas</p>
+      <p style="margin-top: 8px; opacity: 0.7;">For business intelligence and competitive analysis purposes</p>
+    </footer>
+  </div>
+
+  <script>
+    // Global state management
+    let stockData = [];
+
+    /**
+     * Initialize the dashboard on page load
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadStockData();
+    });
+
+    /**
+     * Fetch stock data from the serverless API
+     */
+    async function loadStockData() {
+      const tableContent = document.getElementById('tableContent');
+      const refreshBtn = document.getElementById('refreshBtn');
+      const exportBtn = document.getElementById('exportBtn');
+
+      // Disable buttons during loading
+      refreshBtn.disabled = true;
+      exportBtn.disabled = true;
+
+      // Show loading state
+      showLoading();
+
+      try {
+        const response = await fetch('/api/stocks');
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const result = await response.json();
+
+        if (!result.success) {
+          throw new Error(result.message || 'Failed to fetch stock data');
+        }
+
+        // Filter out any entries with errors
+        stockData = result.data.filter(stock => !stock.error && stock.price !== null);
+
+        if (stockData.length === 0) {
+          throw new Error('No valid stock data available');
+        }
+
+        // Update timestamp
+        updateTimestamp(result.timestamp);
+
+        // Render the table
+        renderTable(stockData);
+
+      } catch (error) {
+        console.error('Error loading stock data:', error);
+        showError(error.message);
+      } finally {
+        // Re-enable buttons
+        refreshBtn.disabled = false;
+        exportBtn.disabled = false;
+      }
+    }
+
+    /**
+     * Display loading state
+     */
+    function showLoading() {
+      const tableContent = document.getElementById('tableContent');
+      tableContent.innerHTML = `
+        <div class="loading">
+          <div class="loading-spinner"></div>
+          <div class="loading-text">Fetching latest data...</div>
+        </div>
+      `;
+    }
+
+    /**
+     * Display error state
+     * @param {string} message - Error message to display
+     */
+    function showError(message) {
+      const tableContent = document.getElementById('tableContent');
+      tableContent.innerHTML = `
+        <div class="error">
+          <div class="error-icon">⚠️</div>
+          <div class="error-text">Unable to load data. Please try again.</div>
+          <div style="font-size: 0.875rem; opacity: 0.7;">${message}</div>
+        </div>
+      `;
+    }
+
+    /**
+     * Render the stock data table
+     * @param {Array} data - Array of stock data objects
+     */
+    function renderTable(data) {
+      // Find highest and lowest prices
+      const prices = data.map(stock => stock.price);
+      const highestPrice = Math.max(...prices);
+      const lowestPrice = Math.min(...prices);
+
+      // Build table HTML
+      let tableHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Company</th>
+              <th>Ticker</th>
+              <th>Current Price</th>
+              <th>Change Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      data.forEach(stock => {
+        const isHighest = stock.price === highestPrice;
+        const isLowest = stock.price === lowestPrice;
+        const priceClass = isHighest ? 'highest-price' : isLowest ? 'lowest-price' : '';
+
+        let indicator = '';
+        if (isHighest) {
+          indicator = '<span class="indicator indicator-high">HIGHEST</span>';
+        } else if (isLowest) {
+          indicator = '<span class="indicator indicator-low">LOWEST</span>';
+        } else {
+          indicator = '<span style="color: var(--text-secondary);">—</span>';
+        }
+
+        tableHTML += `
+          <tr>
+            <td class="company-cell">${stock.companyName}</td>
+            <td class="ticker-cell">${stock.ticker}</td>
+            <td class="price-cell ${priceClass}">$${stock.price.toFixed(2)}</td>
+            <td class="indicator-cell">${indicator}</td>
+          </tr>
+        `;
+      });
+
+      tableHTML += `
+          </tbody>
+        </table>
+      `;
+
+      document.getElementById('tableContent').innerHTML = tableHTML;
+    }
+
+    /**
+     * Update the timestamp display
+     * @param {string} timestamp - ISO timestamp string
+     */
+    function updateTimestamp(timestamp) {
+      const date = new Date(timestamp);
+      const formatted = date.toLocaleString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+
+      document.getElementById('timestamp').innerHTML = `🕐 Last updated: ${formatted}`;
+    }
+
+    /**
+     * Export stock data to CSV file
+     */
+    function exportToCSV() {
+      if (stockData.length === 0) {
+        alert('No data available to export');
+        return;
+      }
+
+      // Build CSV content
+      let csvContent = 'Company,Ticker,Current Price\n';
+
+      stockData.forEach(stock => {
+        csvContent += `"${stock.companyName}",${stock.ticker},${stock.price.toFixed(2)}\n`;
+      });
+
+      // Create blob and download
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+
+      const timestamp = new Date().toISOString().split('T')[0];
+      link.setAttribute('href', url);
+      link.setAttribute('download', `competitor-stocks-${timestamp}.csv`);
+      link.style.visibility = 'hidden';
+
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+  </script>
+</body>
+</html>
